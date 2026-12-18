@@ -1,0 +1,5 @@
+mcp>=1.6.0
+certifi>=2024.0.0
+websockets>=12.0
+
+# Railway (bridge_app.py) uses only Python stdlib — no extra deps needed in Docker.
