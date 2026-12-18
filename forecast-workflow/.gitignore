@@ -1,0 +1,5 @@
+node_modules/
+pch1.sqlite
+__pycache__/
+.pytest_cache/
+*.pyc

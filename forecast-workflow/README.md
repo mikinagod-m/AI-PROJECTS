@@ -13,6 +13,8 @@ python app.py
 
 Open **http://127.0.0.1:5053** (override with the `PORT` environment variable). On first run the app creates `pch1.sqlite` and seeds the PCH1 line master.
 
+UI uses a vendored copy of **Tabler** (`static/vendor/tabler/`, no CDN) themed to the powder/ink board. The week rail stays custom. To refresh the vendor files: `npm install` in this folder, then copy `@tabler/core/dist/css/tabler.min.css` and `dist/js/tabler.min.js` into `static/vendor/tabler/`.
+
 ## Loading data
 
 On **Load extracts**, Cheryl can either:

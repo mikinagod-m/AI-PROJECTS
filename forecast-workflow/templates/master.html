@@ -4,7 +4,7 @@
 <main class="board">
   <header class="mast">
     <p class="eyebrow">Line master</p>
-    <h1 class="mark">PCH1</h1>
+    <h1 class="wordmark">PCH1</h1>
     <p class="meta">
       <a href="{{ url_for('board_page') }}">Board</a>
       <span aria-hidden="true">·</span>
@@ -13,27 +13,27 @@
   </header>
 
   {% if error %}
-  <p class="alert" role="alert">{{ error }}</p>
+  <p class="alert alert-danger" role="alert">{{ error }}</p>
   {% endif %}
 
   <div class="rows line">
     {% for sku in skus %}
     <article class="line-row">
       <p class="part">{{ sku.part }}</p>
-      <input form="sku-{{ loop.index }}" name="description" type="text" value="{{ sku.description }}" required aria-label="Description for {{ sku.part }}">
+      <input class="form-control" form="sku-{{ loop.index }}" name="description" type="text" value="{{ sku.description }}" required aria-label="Description for {{ sku.part }}">
       <div class="line-foot">
         <label class="file rate">
           <span>Cases/hour</span>
-          <input form="sku-{{ loop.index }}" name="cases_per_hour" type="text" inputmode="decimal" value="{% if sku.cases_per_hour is not none %}{{ '%g'|format(sku.cases_per_hour) }}{% endif %}" aria-label="Cases per hour for {{ sku.part }}">
+          <input class="form-control" form="sku-{{ loop.index }}" name="cases_per_hour" type="text" inputmode="decimal" value="{% if sku.cases_per_hour is not none %}{{ '%g'|format(sku.cases_per_hour) }}{% endif %}" aria-label="Cases per hour for {{ sku.part }}">
         </label>
         <div class="row-actions">
           <form id="sku-{{ loop.index }}" method="post" action="{{ url_for('master_save') }}">
             <input type="hidden" name="part" value="{{ sku.part }}">
-            <button type="submit">Save</button>
+            <button class="btn btn-primary" type="submit">Save</button>
           </form>
           <form method="post" action="{{ url_for('master_delete') }}">
             <input type="hidden" name="part" value="{{ sku.part }}">
-            <button type="submit">Remove</button>
+            <button class="btn" type="submit">Remove</button>
           </form>
         </div>
       </div>
@@ -45,17 +45,17 @@
   <form class="load-form" method="post" action="{{ url_for('master_save') }}">
     <label class="file">
       <span>Part</span>
-      <input name="part" type="text" required autocomplete="off">
+      <input class="form-control" name="part" type="text" required autocomplete="off">
     </label>
     <label class="file">
       <span>Description</span>
-      <input name="description" type="text" required autocomplete="off">
+      <input class="form-control" name="description" type="text" required autocomplete="off">
     </label>
     <label class="file">
       <span>Cases/hour</span>
-      <input name="cases_per_hour" type="text" inputmode="decimal" autocomplete="off">
+      <input class="form-control" name="cases_per_hour" type="text" inputmode="decimal" autocomplete="off">
     </label>
-    <button class="primary" type="submit">Add part</button>
+    <button class="btn btn-primary primary" type="submit">Add part</button>
   </form>
 </main>
 {% endblock %}

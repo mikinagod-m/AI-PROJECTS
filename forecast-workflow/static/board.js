@@ -82,7 +82,7 @@
   }
 
   function weekTable(series) {
-    var table = el("table", "weeks");
+    var table = el("table", "weeks table table-sm");
     var head = document.createElement("thead");
     var titles = document.createElement("tr");
     ["Week", "Forecast", "Production", "Trials", "Stock"].forEach(function (label) {

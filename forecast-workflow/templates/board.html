@@ -2,12 +2,11 @@
 {% block title %}PCH1{% endblock %}
 {% block body_attrs %}data-clear-trials="{{ 1 if clear_trials else 0 }}" data-master='{{ master_parts|tojson }}' data-weeks='{{ weeks|tojson }}'{% endblock %}
 {% block body %}
-<input class="tray-check" id="tray-toggle" type="checkbox">
 <div class="shell">
   <main class="board">
     <header class="mast">
       <p class="eyebrow">Morning board</p>
-      <h1 class="mark">PCH1</h1>
+      <h1 class="wordmark">PCH1</h1>
       <p class="meta">
         {% if board.weeks %}
         <span class="num">{{ board.weeks[0].isoformat() }}{% if board.weeks|length > 1 %} — {{ board.weeks[-1].isoformat() }}{% endif %}</span>
@@ -41,7 +40,7 @@
             </ol>
           </summary>
           {% for series in board.series if series.part == row.part %}
-          <table class="weeks">
+          <table class="weeks table table-sm">
             <thead>
               <tr>
                 <th>Week</th>
@@ -96,7 +95,7 @@
             </ol>
           </summary>
           {% for series in board.series if series.part == row.part %}
-          <table class="weeks">
+          <table class="weeks table table-sm">
             <thead>
               <tr>
                 <th>Week</th>
@@ -138,37 +137,44 @@
     {% endif %}
   </main>
 
-  <aside class="tray" id="trial-tray">
-    <h2>Trial runs</h2>
-    <p class="disclaimer">Session only. Nothing is written back to Unity.</p>
-    <form class="trial-form" id="trial-form">
-      <label>
-        <span>SKU</span>
-        <select name="sku">
-          {% for row in board.series %}
-          <option value="{{ row.part }}">{{ row.part }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <label>
-        <span>Week</span>
-        <select name="week">
-          {% for week in board.weeks %}
-          <option value="{{ week.isoformat() }}">{{ week.isoformat() }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <label>
-        <span>Cases</span>
-        <input name="cases" type="number" min="0" step="1" inputmode="numeric">
-      </label>
-      <button type="submit">Stack trial</button>
-    </form>
-    <p class="alert" id="trial-error" role="alert" hidden></p>
-    <ul class="trial-list" id="trials"></ul>
-    <a class="plan" href="{{ url_for('session_plan') }}">Download session plan</a>
+  <aside class="tray offcanvas offcanvas-bottom" id="trial-tray" tabindex="-1" aria-labelledby="trial-title">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="trial-title">Trial runs</h2>
+      <button class="btn-close tray-close" type="button" data-bs-dismiss="offcanvas" aria-label="Close trial runs"></button>
+    </div>
+    <div class="offcanvas-body">
+      <p class="disclaimer">Session only. Nothing is written back to Unity.</p>
+      <form class="trial-form" id="trial-form">
+        <label>
+          <span>SKU</span>
+          <select class="form-select" name="sku">
+            {% for row in board.series %}
+            <option value="{{ row.part }}">{{ row.part }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          <span>Week</span>
+          <select class="form-select" name="week">
+            {% for week in board.weeks %}
+            <option value="{{ week.isoformat() }}">{{ week.isoformat() }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          <span>Cases</span>
+          <input class="form-control" name="cases" type="number" min="0" step="1" inputmode="numeric">
+        </label>
+        <button class="btn btn-primary" type="submit">Stack trial</button>
+      </form>
+      <p class="alert alert-danger" id="trial-error" role="alert" hidden></p>
+      <ul class="trial-list" id="trials"></ul>
+      <a class="btn btn-primary plan" href="{{ url_for('session_plan') }}">Download session plan</a>
+    </div>
   </aside>
 </div>
-<label class="tray-toggle" for="tray-toggle">Add trial run</label>
+<button class="tray-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#trial-tray" aria-controls="trial-tray">Add trial run</button>
+{% endblock %}
+{% block scripts %}
 <script src="{{ url_for('static', filename='board.js') }}"></script>
 {% endblock %}

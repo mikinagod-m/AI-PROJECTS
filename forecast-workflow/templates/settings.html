@@ -4,7 +4,7 @@
 <main class="board">
   <header class="mast">
     <p class="eyebrow">Cover weeks</p>
-    <h1 class="mark">PCH1</h1>
+    <h1 class="wordmark">PCH1</h1>
     <p class="meta">
       <a href="{{ url_for('board_page') }}">Board</a>
       <span aria-hidden="true">·</span>
@@ -13,16 +13,16 @@
   </header>
 
   {% if error %}
-  <p class="alert" role="alert">{{ error }}</p>
+  <p class="alert alert-danger" role="alert">{{ error }}</p>
   {% endif %}
 
   <form class="load-form" method="post" action="{{ url_for('settings_save') }}">
     <label class="file">
       <span>Weeks of cover</span>
-      <input name="cover_n" type="number" min="1" step="1" inputmode="numeric" value="{{ cover_n }}" required>
+      <input class="form-control" name="cover_n" type="number" min="1" step="1" inputmode="numeric" value="{{ cover_n }}" required>
     </label>
     <p class="disclaimer">Above {{ cover_n }} weeks. starter default — confirm with planning.</p>
-    <button class="primary" type="submit">Save</button>
+    <button class="btn btn-primary primary" type="submit">Save</button>
   </form>
 </main>
 {% endblock %}

@@ -113,13 +113,23 @@ def test_board_healthy_load_has_empty_stockout_sentence(tmp_path):
     assert b"10 short" not in board.data
 
 
-def test_tray_focus_ring_is_on_the_bar():
+def test_tray_uses_tabler_offcanvas(tmp_path):
+    c = _client(tmp_path)
+    loaded = _post_extracts(c, tmp_path, opening=100, forecast=10, production=0)
+    assert loaded.status_code in (302, 303)
+    html = c.get("/board").data.decode()
+    assert 'data-bs-toggle="offcanvas"' in html
+    assert 'data-bs-target="#trial-tray"' in html
+    assert "offcanvas offcanvas-bottom" in html
+    assert 'id="trial-tray"' in html
+    assert "Add trial run" in html
+    assert "tray-check" not in html
     css = Path(__file__).resolve().parents[1].joinpath("static", "app.css").read_text(
         encoding="utf-8"
     )
-    assert ".tray-check:focus-visible ~ .tray-toggle" in css
+    assert ".tray-toggle:focus-visible" in css
     desktop = css.split("@media (min-width: 900px)", 1)[1]
-    assert re.search(r"\.tray-check\s*\{\s*display:\s*none\s*;", desktop)
+    assert re.search(r"\.tray-toggle,\s*\.tray-close\s*\{\s*display:\s*none\s*;", desktop)
 
 
 def test_board_without_load_redirects_home(tmp_path):
