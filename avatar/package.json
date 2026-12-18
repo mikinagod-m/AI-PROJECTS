@@ -1,0 +1,35 @@
+{
+  "name": "avatar",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start:desk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-miracle.ps1",
+    "start:desk:bg": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-hidden.ps1",
+    "stop:desk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/stop-hidden.ps1",
+    "build": "vite build",
+    "start": "node shared/server.mjs",
+    "cursor:proxy": "node scripts/cursor-proxy.mjs run",
+    "cursor:proxy:start": "node scripts/cursor-proxy.mjs start",
+    "cursor:proxy:stop": "node scripts/cursor-proxy.mjs stop",
+    "cursor:login": "node scripts/cursor-agent-path.mjs login",
+    "cursor:check": "node scripts/cursor-agent-path.mjs --list-models",
+    "tv:bridge": "powershell -NoProfile -ExecutionPolicy Bypass -File ../xau-story/tv-bridge/start-webhook-bridge.ps1",
+    "tv:tunnel": "powershell -NoProfile -ExecutionPolicy Bypass -File ../xau-story/tv-bridge/start-webhook-tunnel.ps1",
+    "tv:tunnel:lt": "powershell -NoProfile -ExecutionPolicy Bypass -File ../xau-story/tv-bridge/start-webhook-tunnel-lt.ps1",
+    "tv:webhook:test": "node scripts/test-tv-webhook.mjs",
+    "test": "node --test shared/*.test.mjs client/*.test.mjs"
+  },
+  "dependencies": {
+    "@heygen/liveavatar-web-sdk": "0.0.24",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "cursor-agent-api-proxy": "1.5.3",
+    "vite": "^6.3.5"
+  }
+}
