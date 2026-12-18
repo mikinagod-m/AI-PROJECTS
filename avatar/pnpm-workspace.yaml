@@ -1,3 +1,0 @@
-allowBuilds:
-  cursor-agent-api-proxy: true
-  esbuild: true
