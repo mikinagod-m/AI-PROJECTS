@@ -80,6 +80,11 @@ def _desk_st_string(desk: dict[str, Any]) -> str:
     rng = desk.get("range") or {}
     if rng.get("clock"):
         parts.append(f"Range {rng.get('clock')} {rng.get('osc', '')}")
+    smc = desk.get("smc") or {}
+    if smc.get("decision"):
+        parts.append(f"SMC {smc.get('decision')}")
+    elif smc.get("turn"):
+        parts.append(f"SMC {smc.get('turn')}")
     return " · ".join(parts) if parts else "miracle_desk"
 
 
@@ -94,6 +99,8 @@ def merge_miracle_desk(incoming: dict[str, Any], previous: dict[str, Any] | None
         desk["tsm"] = incoming["tsm"]
     elif layer == "range" and isinstance(incoming.get("range"), dict):
         desk["range"] = incoming["range"]
+    elif layer == "smc" and isinstance(incoming.get("smc"), dict):
+        desk["smc"] = incoming["smc"]
 
     layers: dict[str, Any] = dict(prev.get("layers") or {})
     if layer:
