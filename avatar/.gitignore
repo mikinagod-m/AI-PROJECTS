@@ -3,6 +3,7 @@ node_modules/
 dist/
 .env
 .env.local
+*Copy.env
 *.log
 .runtime/
 .DS_Store

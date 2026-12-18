@@ -5,6 +5,7 @@ import { handleApi } from "./api.mjs";
 import { projectRoot } from "./env.mjs";
 
 const port = Number(process.env.PORT || 5173);
+const host = process.env.HOST?.trim() || "127.0.0.1";
 const dist = path.join(projectRoot, "dist");
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -47,6 +48,6 @@ const server = http.createServer(async (req, res) => {
   serveStatic(req, res);
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`avatar listening on http://127.0.0.1:${port}`);
+server.listen(port, host, () => {
+  console.log(`avatar listening on http://${host}:${port}`);
 });
