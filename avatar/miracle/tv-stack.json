@@ -1,0 +1,34 @@
+{
+  "chartUrlHint": "https://www.tradingview.com/chart/",
+  "recommendedTimeframe": "3",
+  "studies": [
+    {
+      "id": "7h-fractal",
+      "match": ["7H-Fractal", "7H Fractal"],
+      "role": "Structure — 7H sessions, SMT vs DXY, 1H bias / 15m setup / 3m trigger narrator table"
+    },
+    {
+      "id": "tsm-rsi",
+      "match": ["TSM-RSI", "TSM RSI"],
+      "role": "Momentum — 15m align, 3m trigger, GO / SCOUT / FLIP dashboard"
+    },
+    {
+      "id": "range-osc-v4",
+      "match": ["Range Oscillator v4", "Range Oscillator"],
+      "role": "Pace — range clock, ±100 envelope, stall X"
+    },
+    {
+      "id": "smc-target-v2",
+      "match": ["SMC Target v2", "SMC Target"],
+      "role": "SMC — HTF bias + DXY, CHoCH/MSS narrative, turn grade A/B, liquidity structure context"
+    }
+  ],
+  "deskLinePatterns": [
+    "^(BIAS|LOCATION|SETUP|TRIGGER|ADR|ACTION|SMT|1H |15m |3m )",
+    "7H|Fractal|FVG|PDH|PDL|session",
+    "^(GO|SCOUT|FLIP|ARM|DIP|POP|SHIFT|LEG)",
+    "TSM|15m|3m|1H|RSI",
+    "Range|Osc|Pace|stall|clock|±100",
+    "SMC|CHoCH|MSS|Killzone|DXY|Turn TURN|Lean "
+  ]
+}

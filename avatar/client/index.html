@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Miracle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;1,9..144,520&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1 id="persona-name">Miracle</h1>
+        <p id="persona-role">Gold desk, private session</p>
+        <label id="persona-picker" hidden>
+          Persona
+          <select id="persona"></select>
+        </label>
+      </div>
+      <div class="status-wrap">
+        <span class="lamp" aria-hidden="true"></span>
+        <p id="status" role="status">Checking the local setup.</p>
+      </div>
+    </header>
+
+    <main class="desk">
+      <section class="talk" aria-label="Desk and chart context">
+        <div id="log" class="log" aria-live="polite"></div>
+        <div class="snapshot">
+          <div class="snapshot-head">
+            <label for="context">Market snapshot</label>
+            <button id="pull-chart" type="button" class="ghost">Pull from chart</button>
+          </div>
+          <textarea
+            id="context"
+            rows="7"
+            placeholder="Auto-refreshes on Send (webhook + chart). Pull to preview, or edit here to freeze your own notes until you Pull again."
+          ></textarea>
+        </div>
+        <form id="composer">
+          <label class="line">
+            Say it, or type it
+            <textarea id="draft" rows="2" placeholder="What do you want Miracle to look at?"></textarea>
+          </label>
+          <div class="composer-actions">
+            <button id="talk" type="button">Hold to talk</button>
+            <button id="send" class="primary" type="submit">Send</button>
+            <button id="clear" type="button">Clear conversation</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="stage-wrap" aria-label="Live avatar">
+        <div class="stage">
+          <video id="avatar" autoplay playsinline></video>
+          <p id="stage-note">The avatar appears here after the session connects.</p>
+        </div>
+        <div class="session-row">
+          <button id="start" class="primary" type="button">Start session</button>
+          <button id="end" type="button" disabled>End session</button>
+          <button id="interrupt" class="danger" type="button" disabled>Interrupt</button>
+        </div>
+        <p id="setup"></p>
+      </aside>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
