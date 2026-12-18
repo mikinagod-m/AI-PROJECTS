@@ -4,7 +4,7 @@ FROM python:3.13-slim
 WORKDIR /app
 
 COPY xau-story/tv-bridge/requirements-bridge.txt requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt || true
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY xau-story/tv-bridge/core.py xau-story/tv-bridge/bridge_app.py ./
 

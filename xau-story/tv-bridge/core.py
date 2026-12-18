@@ -25,6 +25,24 @@ def ensure_state_dir() -> None:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
 
 
+def _loads_json_maybe_pine(text: str) -> dict[str, Any] | None:
+    try:
+        data = json.loads(text)
+        return data if isinstance(data, dict) else {"raw": data}
+    except json.JSONDecodeError:
+        pass
+    if "miracle_desk" not in text:
+        return None
+    try:
+        from json_repair import repair_json
+
+        repaired = repair_json(text)
+        data = json.loads(repaired) if isinstance(repaired, str) else repaired
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
 def parse_tradingview_body(body: str) -> dict[str, Any]:
     body = body.strip()
     if not body:
@@ -35,20 +53,20 @@ def parse_tradingview_body(body: str) -> dict[str, Any]:
         if isinstance(wrapper, dict):
             inner = wrapper.get("text") or wrapper.get("message") or wrapper.get("payload")
             if isinstance(inner, str):
-                try:
-                    return json.loads(inner)
-                except json.JSONDecodeError:
-                    return {"raw": inner, "wrapper": wrapper}
+                parsed = _loads_json_maybe_pine(inner)
+                if parsed is not None:
+                    return parsed
+                return {"raw": inner, "wrapper": wrapper}
             if inner is not None:
                 return inner if isinstance(inner, dict) else {"raw": inner, "wrapper": wrapper}
             return wrapper
     except json.JSONDecodeError:
         pass
 
-    try:
-        return json.loads(body)
-    except json.JSONDecodeError:
-        return {"raw": body}
+    parsed = _loads_json_maybe_pine(body)
+    if parsed is not None:
+        return parsed
+    return {"raw": body}
 
 
 def _desk_st_string(desk: dict[str, Any]) -> str:
