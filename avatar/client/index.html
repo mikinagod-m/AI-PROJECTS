@@ -2,7 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fff8ee" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Miracle</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,7 +17,8 @@
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body>
+  <!-- Remove class="avatar-off" to show the LiveAvatar stage again -->
+  <body class="avatar-off">
     <header class="top">
       <div>
         <h1 id="persona-name">Miracle</h1>
@@ -26,22 +32,26 @@
         <span class="lamp" aria-hidden="true"></span>
         <p id="status" role="status">Checking the local setup.</p>
       </div>
+      <nav class="mode-tabs" aria-label="Desk mode">
+        <button type="button" class="mode-tab active" data-mode="desk" id="tab-desk">Desk</button>
+        <button type="button" class="mode-tab" data-mode="review" id="tab-review">Review</button>
+      </nav>
     </header>
 
-    <main class="desk">
+    <main class="desk" id="panel-desk">
       <section class="talk" aria-label="Desk and chart context">
         <div id="log" class="log" aria-live="polite"></div>
-        <div class="snapshot">
-          <div class="snapshot-head">
-            <label for="context">Market snapshot</label>
+        <details class="panel-drawer" id="snapshot-drawer">
+          <summary>Market snapshot</summary>
+          <div class="snapshot-panel">
             <button id="pull-chart" type="button" class="ghost">Pull from chart</button>
+            <textarea
+              id="context"
+              rows="4"
+              placeholder="Auto on Send. Pull to preview, or edit to freeze notes."
+            ></textarea>
           </div>
-          <textarea
-            id="context"
-            rows="7"
-            placeholder="Auto-refreshes on Send (webhook + chart). Pull to preview, or edit here to freeze your own notes until you Pull again."
-          ></textarea>
-        </div>
+        </details>
         <form id="composer">
           <label class="line">
             Say it, or type it
@@ -61,12 +71,44 @@
           <p id="stage-note">The avatar appears here after the session connects.</p>
         </div>
         <div class="session-row">
-          <button id="start" class="primary" type="button">Start session</button>
-          <button id="end" type="button" disabled>End session</button>
-          <button id="interrupt" class="danger" type="button" disabled>Interrupt</button>
+          <button id="start" class="primary" type="button" aria-label="Start session">
+            <span class="label-long">Start session</span><span class="label-short">Start</span>
+          </button>
+          <button id="end" type="button" disabled aria-label="End session">
+            <span class="label-long">End session</span><span class="label-short">End</span>
+          </button>
+          <button id="interrupt" class="danger" type="button" disabled aria-label="Interrupt speech">
+            <span class="label-long">Interrupt</span><span class="label-short">Stop</span>
+          </button>
         </div>
-        <p id="setup"></p>
+        <details class="panel-drawer" id="setup-drawer">
+          <summary>Setup notes</summary>
+          <div id="setup"></div>
+        </details>
       </aside>
+    </main>
+
+    <main class="review-panel" id="panel-review" hidden>
+      <section class="talk review-card" aria-label="Edge-Finder review">
+        <p class="review-lead">
+          Paste your broker MT5 position-history CSV. Joins against the tv-bridge
+          <code>/signal-log</code> (webhooks only — no broker API).
+        </p>
+        <label class="line">
+          Trade CSV
+          <textarea id="review-csv" rows="8" placeholder="Position ID,Symbol,Side,…"></textarea>
+        </label>
+        <label class="line">
+          Optional question
+          <textarea id="review-question" rows="2" placeholder="e.g. How did sell-side S+ perform?"></textarea>
+        </label>
+        <div class="composer-actions">
+          <button type="button" id="review-run" class="primary">Run review</button>
+          <button type="button" id="review-copy-json">Copy JSON</button>
+        </div>
+        <pre id="review-output" class="review-output" aria-live="polite"></pre>
+        <div id="review-narration" class="log review-narration" aria-live="polite"></div>
+      </section>
     </main>
     <script type="module" src="/main.js"></script>
   </body>

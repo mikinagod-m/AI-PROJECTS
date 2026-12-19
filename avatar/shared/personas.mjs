@@ -42,8 +42,28 @@ export function loadPersona(id) {
   }
   const promptPath = path.join(dir, promptName);
   if (!fs.existsSync(promptPath)) fail(500, `Missing ${id}/${promptName}.`);
-  const systemPrompt = fs.readFileSync(promptPath, "utf8").trim();
+  let systemPrompt = fs.readFileSync(promptPath, "utf8").trim();
   if (!systemPrompt) fail(500, `${id}/${promptName} is empty.`);
+
+  const thesisName = config.deskThesisFile;
+  if (thesisName != null && thesisName !== "") {
+    if (
+      thesisName.includes("..") ||
+      path.isAbsolute(thesisName) ||
+      thesisName.includes("/") ||
+      thesisName.includes("\\")
+    ) {
+      fail(500, `Persona ${id} has an invalid desk thesis path.`);
+    }
+    const thesisPath = path.join(dir, thesisName);
+    if (fs.existsSync(thesisPath)) {
+      const thesis = fs.readFileSync(thesisPath, "utf8").trim();
+      if (thesis) {
+        systemPrompt = `${systemPrompt}\n\nDesk thesis (operator session plan — levels must match webhook desk):\n${thesis}`;
+      }
+    }
+  }
+
   return {
     id,
     displayName: String(config.displayName || id),

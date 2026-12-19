@@ -17,6 +17,20 @@ const interruptBtn = document.querySelector("#interrupt");
 const talkBtn = document.querySelector("#talk");
 const form = document.querySelector("#composer");
 const video = document.querySelector("#avatar");
+const snapshotDrawer = document.querySelector("#snapshot-drawer");
+const setupDrawer = document.querySelector("#setup-drawer");
+const fitMq = window.matchMedia("(max-width: 640px)");
+
+function syncFitPanels() {
+  const avatarOff = document.body.classList.contains("avatar-off");
+  const mobile = fitMq.matches;
+  const openPanels = avatarOff ? true : !mobile;
+  if (snapshotDrawer) snapshotDrawer.open = openPanels;
+  if (setupDrawer) setupDrawer.open = openPanels;
+}
+
+syncFitPanels();
+fitMq.addEventListener("change", syncFitPanels);
 
 const history = [];
 const personaSelect = document.querySelector("#persona");
@@ -67,7 +81,22 @@ const speech = createSpeechInput({
 
 if (!speech.supported) {
   talkBtn.hidden = true;
-  setupEl.textContent = "This browser has no speech recognition. Type instead. Chrome supports it.";
+  renderSetupNotes([
+    "This browser has no speech recognition. Type instead. Chrome supports it.",
+  ]);
+}
+
+function renderSetupNotes(notes) {
+  setupEl.replaceChildren();
+  if (!notes.length) return;
+  const list = document.createElement("ul");
+  list.className = "setup-notes";
+  for (const note of notes) {
+    const item = document.createElement("li");
+    item.textContent = note;
+    list.appendChild(item);
+  }
+  setupEl.appendChild(list);
 }
 
 form.addEventListener("submit", (event) => {
@@ -176,6 +205,76 @@ window.addEventListener("pagehide", () => {
   avatar.stop();
 });
 
+const panelDesk = document.querySelector("#panel-desk");
+const panelReview = document.querySelector("#panel-review");
+const reviewCsvEl = document.querySelector("#review-csv");
+const reviewQuestionEl = document.querySelector("#review-question");
+const reviewOutputEl = document.querySelector("#review-output");
+const reviewNarrationEl = document.querySelector("#review-narration");
+const reviewRunBtn = document.querySelector("#review-run");
+let lastReviewPayload = null;
+
+function setAppMode(mode) {
+  const desk = mode === "desk";
+  if (panelDesk) panelDesk.hidden = !desk;
+  if (panelReview) panelReview.hidden = desk;
+  for (const btn of document.querySelectorAll(".mode-tab")) {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  }
+}
+
+for (const btn of document.querySelectorAll(".mode-tab")) {
+  btn.addEventListener("click", () => setAppMode(btn.dataset.mode || "desk"));
+}
+
+reviewRunBtn?.addEventListener("click", async () => {
+  const csv = reviewCsvEl?.value?.trim();
+  if (!csv) {
+    setStatus("Paste broker CSV in Review first.");
+    return;
+  }
+  reviewRunBtn.disabled = true;
+  reviewRunBtn.textContent = "Running…";
+  setStatus("Edge-Finder: joining trades to signal log.");
+  try {
+    const response = await fetch("/api/review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        csvText: csv,
+        question: reviewQuestionEl?.value?.trim() || "",
+        narrate: true,
+      }),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "Review failed.");
+    lastReviewPayload = payload;
+    const { narration, ...json } = payload;
+    if (reviewOutputEl) reviewOutputEl.textContent = JSON.stringify(json, null, 2);
+    if (reviewNarrationEl) {
+      reviewNarrationEl.replaceChildren();
+      if (narration) {
+        const p = document.createElement("p");
+        p.textContent = narration;
+        reviewNarrationEl.append(p);
+      }
+    }
+    setStatus("Review complete.");
+  } catch (error) {
+    setStatus(error.message || "Review failed.");
+  } finally {
+    reviewRunBtn.disabled = false;
+    reviewRunBtn.textContent = "Run review";
+  }
+});
+
+document.querySelector("#review-copy-json")?.addEventListener("click", async () => {
+  if (!lastReviewPayload) return;
+  const { narration: _n, ...json } = lastReviewPayload;
+  await navigator.clipboard.writeText(JSON.stringify(json, null, 2));
+  setStatus("Review JSON copied.");
+});
+
 boot();
 
 async function refreshHealth() {
@@ -226,7 +325,7 @@ async function boot() {
       /fetch failed|networkerror/i.test(String(error?.message || ""));
     setStatus(
       network
-        ? "Miracle is not reachable at http://127.0.0.1:5173 — run Start Miracle Desk (or pnpm dev), then refresh."
+        ? `Miracle is not reachable at ${window.location.origin} — run Start Miracle Desk (or pnpm dev) on the host Mac, then refresh.`
         : "The local server did not answer.",
     );
   }
@@ -308,7 +407,7 @@ function renderSetup() {
   if (!speech.supported) {
     notes.unshift("This browser has no speech recognition. Type instead. Chrome supports it.");
   }
-  setupEl.textContent = notes.join(" ");
+  renderSetupNotes(notes);
 }
 
 async function startSession() {

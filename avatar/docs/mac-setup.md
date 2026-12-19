@@ -29,6 +29,8 @@ chmod +x scripts/start-miracle.sh
 
 Open http://127.0.0.1:5173
 
+**Same Wi‑Fi (phone/tablet):** set `HOST=0.0.0.0` in `.env`, restart dev, then open `http://<your-mac-lan-ip>:5173` (script prints the LAN URL).
+
 ## TradingView (optional CDP)
 
 Quit Chrome, then:

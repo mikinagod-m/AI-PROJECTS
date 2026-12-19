@@ -14,6 +14,7 @@ import {
 import { formatDeskUpdatedLine, freshAgeSeconds } from "./snapshot-time.mjs";
 import { redact } from "./redact.mjs";
 import { buildWideContextBlock, wideContextEnabled } from "./wide-context.mjs";
+import { runEdgeReview } from "./review.mjs";
 
 loadEnv();
 
@@ -154,6 +155,38 @@ export async function handleApi(req, res) {
         avatarSource: session.avatarSource,
         sessionToken: session.sessionToken,
       });
+      return;
+    }
+    if (method === "POST" && url.pathname === "/api/review") {
+      const body = await readJson(req, 2_000_000);
+      const csvText = typeof body.csv === "string" ? body.csv : typeof body.csvText === "string" ? body.csvText : "";
+      if (!csvText.trim()) {
+        send(res, 400, { error: "Paste or upload broker CSV as csv or csvText." });
+        return;
+      }
+      const fromMs = body.fromMs != null ? Number(body.fromMs) : undefined;
+      const toMs = body.toMs != null ? Number(body.toMs) : undefined;
+      const narrate = body.narrate !== false;
+      const question = typeof body.question === "string" ? body.question : "";
+      try {
+        const result = await runEdgeReview({
+          csvText,
+          fromMs: Number.isFinite(fromMs) ? fromMs : undefined,
+          toMs: Number.isFinite(toMs) ? toMs : undefined,
+          narrate,
+          question,
+        });
+        if (result.error && !result.stats) {
+          send(res, 400, result);
+          return;
+        }
+        send(res, 200, result);
+      } catch (error) {
+        const timedOut = error?.message?.includes("timed out");
+        send(res, timedOut ? 504 : error.status || 502, {
+          error: error.message || "Review failed.",
+        });
+      }
       return;
     }
     if (method === "POST" && url.pathname === "/api/turn") {

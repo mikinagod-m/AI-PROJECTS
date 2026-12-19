@@ -58,4 +58,6 @@ test("loads the miracle persona from its own folder", () => {
   assert.ok(miracle);
   assert.equal(miracle.avatarIdEnv, "MIRACLE_AVATAR_ID");
   assert.match(miracle.systemPrompt, /XAUUSD/);
+  assert.match(miracle.systemPrompt, /Desk thesis/);
+  assert.match(miracle.systemPrompt, /Session bias/);
 });

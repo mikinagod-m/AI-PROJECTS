@@ -22,6 +22,7 @@
     "tv:tunnel": "powershell -NoProfile -ExecutionPolicy Bypass -File ../xau-story/tv-bridge/start-webhook-tunnel.ps1",
     "tv:tunnel:lt": "powershell -NoProfile -ExecutionPolicy Bypass -File ../xau-story/tv-bridge/start-webhook-tunnel-lt.ps1",
     "tv:webhook:test": "node scripts/test-tv-webhook.mjs",
+    "review:demo": "node scripts/test-edge-review.mjs",
     "test": "node --test shared/*.test.mjs client/*.test.mjs"
   },
   "dependencies": {

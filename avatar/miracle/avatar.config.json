@@ -5,6 +5,7 @@
   "avatarIdEnv": "MIRACLE_AVATAR_ID",
   "voiceIdEnv": "MIRACLE_ELEVENLABS_VOICE_ID",
   "systemPromptFile": "system-prompt.md",
+  "deskThesisFile": "desk-thesis.md",
   "llm": {
     "maxTokens": 220,
     "temperature": 0.4

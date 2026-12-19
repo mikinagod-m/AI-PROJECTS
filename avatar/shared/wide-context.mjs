@@ -19,6 +19,15 @@ async function fetchText(url, timeoutMs = 8000) {
   return response.text();
 }
 
+const YAHOO_LABELS = {
+  "GC=F": "Gold futures (GC=F)",
+  "DX-Y.NYB": "US dollar index (DXY)",
+  "EURUSD=X": "EURUSD",
+  "SI=F": "Silver futures (SI=F)",
+  "^TNX": "US 10Y yield (^TNX)",
+  "^VIX": "VIX (^VIX)",
+};
+
 /** @param {string} symbol Yahoo chart symbol e.g. GC=F, DX-Y.NYB */
 async function yahooQuote(symbol) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=5d`;
@@ -49,6 +58,26 @@ async function googleNewsHeadlines(query, limit = 5) {
   return titles.slice(0, limit);
 }
 
+/** Headline RSS query from user text (event-aware when possible). */
+export function headlineQueryForUser(userText = "") {
+  const t = String(userText).trim();
+  if (!t) return "XAUUSD gold price Federal Reserve";
+  if (/\b(fomc|fed|powell|rate decision|interest rate)\b/i.test(t)) {
+    return "Federal Reserve gold XAUUSD";
+  }
+  if (/\b(cpi|ppi|inflation|pce)\b/i.test(t)) {
+    return "US inflation gold CPI XAUUSD";
+  }
+  if (/\b(nfp|payroll|jobs|unemployment)\b/i.test(t)) {
+    return "US jobs report gold NFP";
+  }
+  if (/\b(geopolit|war|middle east|ukraine|tariff)\b/i.test(t)) {
+    return "geopolitical risk gold safe haven";
+  }
+  if (/\bxau|gold|xag|silver\b/i.test(t)) return "XAUUSD gold price";
+  return `${t.slice(0, 80)} gold`;
+}
+
 function fmtPct(n) {
   if (n == null || !Number.isFinite(n)) return "—";
   const sign = n >= 0 ? "+" : "";
@@ -70,18 +99,17 @@ export async function buildWideContextBlock(userText = "") {
     yahooQuote("GC=F"),
     yahooQuote("DX-Y.NYB"),
     yahooQuote("EURUSD=X"),
+    yahooQuote("^TNX"),
+    yahooQuote("^VIX"),
+    yahooQuote("SI=F"),
   ]);
   for (const result of quotes) {
     if (result.status !== "fulfilled" || !result.value) continue;
     const q = result.value;
-    const label =
-      q.symbol === "GC=F"
-        ? "Gold futures (GC=F)"
-        : q.symbol === "DX-Y.NYB"
-          ? "US dollar index (DXY)"
-          : q.symbol;
+    const label = YAHOO_LABELS[q.symbol] || q.symbol;
+    const priceStr = q.symbol === "^TNX" ? `${q.price}%` : `${q.price}`;
     marketLines.push(
-      `${label}: ${q.price} (${fmtPct(q.changePct)} today) · day H ${q.dayHigh ?? "—"} L ${q.dayLow ?? "—"}`,
+      `${label}: ${priceStr} (${fmtPct(q.changePct)} today) · day H ${q.dayHigh ?? "—"} L ${q.dayLow ?? "—"}`,
     );
   }
   if (marketLines.length) {
@@ -91,12 +119,9 @@ export async function buildWideContextBlock(userText = "") {
     lines.push("[Live markets] unavailable this turn (network or rate limit).");
   }
 
-  const query =
-    /\bxau|gold|xag|silver\b/i.test(userText) || !userText.trim()
-      ? "XAUUSD gold price"
-      : `${userText.trim().slice(0, 80)} gold`;
+  const query = headlineQueryForUser(userText);
   try {
-    const headlines = await googleNewsHeadlines(query, 4);
+    const headlines = await googleNewsHeadlines(query, 5);
     if (headlines.length) {
       lines.push("[Headlines — Google News RSS, last few]");
       for (const h of headlines) lines.push(`  · ${h}`);
@@ -110,7 +135,7 @@ export async function buildWideContextBlock(userText = "") {
     `[Your TradingView chart] Chrome debug ${cdp ? "connected — snapshot above includes CDP + webhook when pull runs" : "not connected — desk webhook only unless you open debug Chrome"}.`,
   );
   lines.push(
-    "On air: separate **desk levels** (webhook/Pine) from **macro tape** (Yahoo/headlines). You may connect them qualitatively; do not quote desk prices from Yahoo.",
+    "On air: separate **desk levels** (webhook/Pine) from **macro tape** (Yahoo: gold/DXY/EUR, 10Y, VIX, silver + headlines). Connect qualitatively; do not quote desk prices from Yahoo.",
   );
 
   return lines.join("\n");
