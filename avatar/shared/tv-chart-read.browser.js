@@ -1,5 +1,5 @@
 (() => {
-  const STACK = ["7H-Fractal", "TSM-RSI", "Range Oscillator"];
+  const STACK = ["7H-Fractal", "TSI-RSI", "Range Oscillator", "SMC Target"];
 
   function chartWidget() {
     try {

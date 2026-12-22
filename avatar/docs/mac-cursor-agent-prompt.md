@@ -37,7 +37,7 @@ Set in `avatar/.env` after I provide values:
 - Optional: `TV_BRIDGE_ROOT=` absolute path to `xau-story/tv-bridge` if that sibling folder exists
 
 ## TradingView (optional CDP)
-If I want Pull from chart: quit Chrome, then start debug Chrome per `avatar/docs/mac-setup.md`, log into TradingView, XAU 3m with 7H / TSM / Range / SMC. Webhook alerts still point at Railway — same URLs as PC.
+If I want Pull from chart: quit Chrome, then start debug Chrome per `avatar/docs/mac-setup.md`, log into TradingView, XAU 3m with 7H / TSI-RSI / Range / SMC. Webhook alerts still point at Railway — same URLs as PC.
 
 ## Tests
 From `avatar/`: `corepack pnpm test` — all should pass.

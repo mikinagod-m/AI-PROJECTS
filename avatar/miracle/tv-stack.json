@@ -8,9 +8,9 @@
       "role": "Structure — 7H sessions, SMT vs DXY, 1H bias / 15m setup / 3m trigger narrator table"
     },
     {
-      "id": "tsm-rsi",
-      "match": ["TSM-RSI", "TSM RSI"],
-      "role": "Momentum — 15m align, 3m trigger, GO / SCOUT / FLIP dashboard"
+      "id": "tsi-rsi",
+      "match": ["TSI-RSI Direction", "Dir-TSI-RSI", "TSI-RSI"],
+      "role": "Direction — 15m bias, 3m RSI, TSI conviction, CONFIRMED / chop / exhaustion call"
     },
     {
       "id": "range-osc-v4",
@@ -26,8 +26,8 @@
   "deskLinePatterns": [
     "^(BIAS|LOCATION|SETUP|TRIGGER|ADR|ACTION|SMT|1H |15m |3m )",
     "7H|Fractal|FVG|PDH|PDL|session",
-    "^(GO|SCOUT|FLIP|ARM|DIP|POP|SHIFT|LEG)",
-    "TSM|15m|3m|1H|RSI",
+    "TSI|Direction|CONFIRMED|Chop|Momentum|Call|Why",
+    "15m|3m|Chart RSI|RSI",
     "Range|Osc|Pace|stall|clock|±100",
     "SMC|CHoCH|MSS|Killzone|DXY|Turn TURN|Lean "
   ]

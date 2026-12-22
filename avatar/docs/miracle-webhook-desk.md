@@ -1,6 +1,6 @@
 # Miracle live desk (Pine webhook)
 
-Scripts push narrator / TSM / Range rows on each bar close. Miracle **auto-pulls** webhook + CDP on **Send**.
+Scripts push narrator / TSI-RSI direction / Range / SMC rows on each bar close. Miracle **auto-pulls** webhook + CDP on **Send**.
 
 **Recommended if you use Railway:** [miracle-railway.md](./miracle-railway.md) — no local bridge or tunnel.
 
@@ -29,8 +29,9 @@ $env:WEBHOOK_SECRET = "your-secret"
 Re-publish / save from disk (sources in `xau-story/`):
 
 - `7H-Fractal.pine` — **Miracle desk → Webhook JSON to Miracle** (default ON)
-- `TSM-RSI.pine` — same
+- `TSI-RSI.pine` — same (webhook uses legacy `desk.tsm` JSON keys)
 - `Range-Oscillator-v4.pine` — same
+- `SMC-Target-v2.pine` — same
 
 ## 3. Public HTTPS URL (TradingView requirement)
 
@@ -63,20 +64,21 @@ If cloudflared logs `QUIC connection failed`, `HTTP/2 connection is blocked`, or
 4. **Prove the tunnel:** `node scripts/test-tv-webhook.mjs https://YOUR.loca.lt/webhook` — if local test works but this does not, TradingView cannot use that tunnel; try [ngrok](https://ngrok.com) (`ngrok http 8787`) or host `bridge_app.py` on Railway.
 5. Corporate firewall: use phone hotspot briefly to test, or deploy `tv-bridge/bridge_app.py` to Railway/your VPS and point TV at that HTTPS URL.
 
-## 4. Create three TradingView alerts
+## 4. Create four TradingView alerts
 
-Use the **same HTTPS webhook URL** for all three (path must end with `/webhook`):
+Use the **same HTTPS webhook URL** for all four (path must end with `/webhook`):
 
 | Alert on indicator | Condition | Webhook URL |
 |--------------------|-----------|-------------|
 | **7H-Fractal** | Any alert() function call | `https://YOUR-TUNNEL.trycloudflare.com/webhook` |
-| **TSM-RSI** | Any alert() function call | same |
+| **TSI-RSI Direction** | Any alert() function call | same |
 | **Range Oscillator v4** | Any alert() function call | same |
+| **SMC Target v2** | Any alert() function call | same |
 
 - Frequency: **Once per bar close**
-- Chart: **3m** XAUUSD with all three scripts on the chart
+- Chart: **3m** XAUUSD with all four scripts on the chart
 
-After each 3m close you should see `[tv-bridge]` lines in the terminal for `7h`, `tsm`, and `range` (order may vary). `/state` shows merged `desk.h7`, `desk.tsm`, `desk.range`.
+After each 3m close you should see `[tv-bridge]` lines in the terminal for `7h`, `tsm`, `range`, and `smc` (order may vary). `/state` shows merged `desk.h7`, `desk.tsm`, `desk.range`, `desk.smc`.
 
 ## 5. Miracle UI
 

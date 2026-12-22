@@ -92,6 +92,33 @@ function webhookOhlcFromState(state) {
   return null;
 }
 
+export function shortDeskSymbol(sym) {
+  if (sym == null || sym === "") return null;
+  const s = String(sym).trim();
+  const colon = s.indexOf(":");
+  return colon >= 0 ? s.slice(colon + 1) : s;
+}
+
+/** Live desk header: webhook last close beats chart CDP last bar. */
+export function deskTickerFromWebhookState(state) {
+  if (!state || typeof state !== "object") return null;
+  const close = webhookOhlcFromState(state)?.c;
+  if (close == null) return null;
+  const tf = state.stStr ?? state.interval;
+  const ageSeconds =
+    state.bridge_received_at != null
+      ? freshAgeSeconds(state.bridge_received_at)
+      : typeof state.age_seconds === "number"
+        ? Math.round(state.age_seconds)
+        : null;
+  return {
+    symbol: shortDeskSymbol(state.sym),
+    timeframe: tf != null && tf !== "" ? String(tf) : null,
+    price: close,
+    ageSeconds,
+  };
+}
+
 function barSummaryFromList(bars) {
   if (!bars?.length) return null;
   let hi = bars[0].h ?? bars[0].c;
@@ -186,7 +213,11 @@ function appendWebhookDesk(lines, bridgeState) {
   }
   const tsm = desk.tsm;
   if (tsm) {
-    lines.push("[TSM dashboard]");
+    const tsmHdr =
+      tsm.header && String(tsm.header).toLowerCase().includes("tsi")
+        ? "[TSI-RSI direction]"
+        : "[TSM dashboard]";
+    lines.push(tsmHdr);
     if (tsm.header) lines.push(`  ${tsm.header}`);
     for (const [label, key] of [
       ["15m", "m15"],
@@ -365,7 +396,7 @@ export function cdpSetupSteps() {
     "Close all Chrome windows (only the debug profile should use port 9222).",
     `Start Chrome with remote debugging, e.g. run xau-story/tv-bridge/start-chrome-debug.ps1 (port ${port}).`,
     "Log into TradingView in that Chrome window and open your XAU chart on 3m.",
-    "Load 7H-Fractal, TSM-RSI, and Range Oscillator v4 with dashboards visible.",
+    "Load 7H-Fractal, TSI-RSI Direction, Range Oscillator v4, and SMC Target v2 with dashboards visible.",
     "Keep the chart tab open, then click Pull from chart in Miracle.",
   ];
 }
@@ -472,9 +503,9 @@ export function formatMiracleSnapshot(raw, stack) {
     return {
       ok: false,
       error:
-        "Connected to the chart but Pine dashboards are empty. Keep 7H narrator, TSM dashboard, and Range clock enabled on the indicators, then pull again.",
+        "Connected to the chart but Pine dashboards are empty. Keep 7H narrator, TSI-RSI direction dashboard, Range clock, and SMC tables enabled, then pull again.",
       setup: [
-        "On each script: turn ON the narrator/dashboard/clock (7H table, TSM dashboard, Range one-line clock).",
+        "On each script: turn ON narrator/dashboard/clock (7H table, TSI-RSI direction table, Range clock, SMC bias/turn).",
         "Click the chart pane once so TradingView loads study graphics.",
         "Pull from chart again.",
       ],

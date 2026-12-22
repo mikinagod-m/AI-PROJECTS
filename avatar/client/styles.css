@@ -205,6 +205,30 @@ h1 {
   font-size: clamp(14px, 2vw, 15px);
 }
 
+.desk-ticker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 6px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#desk-ticker-meta {
+  color: var(--tertiary);
+  font-size: clamp(13px, 1.8vw, 14px);
+  font-weight: 600;
+}
+
+#desk-ticker-price {
+  color: var(--ink);
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
 .status-wrap {
   display: flex;
   align-items: center;

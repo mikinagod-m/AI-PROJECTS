@@ -2,7 +2,7 @@
 
 Miracle is a **private XAUUSD trading desk** in the **AI-PROJECTS** monorepo (`feat/miracle` branch). It combines:
 
-- Your **TradingView Pine stack** (7H-Fractal, TSM-RSI, Range Oscillator v4, SMC Target v2) as the **source of truth for levels and dashboard rows**
+- Your **TradingView Pine stack** (7H-Fractal, TSI-RSI Direction, Range Oscillator v4, SMC Target v2) as the **source of truth for levels and dashboard rows**
 - A **Cursor Agent** turn (read-only **ask** mode) with a custom **system prompt** and optional **session thesis**
 - **Live macro context** fetched server-side (Yahoo tape + headlines) on each Send
 - Optional **LiveAvatar** video + **ElevenLabs** voice for spoken desk commentary
@@ -17,7 +17,7 @@ Miracle is **not** a broker, auto-trader, or signal bot. It is an **on-desk comm
 
 - Reads **webhook desk rows** and/or **Chrome chart pulls** into a **market snapshot**
 - Answers in short, spoken-style lines (2–4 sentences) as **Miracle**, a professional gold desk voice
-- Applies a **trader operating system** (regime → session → 7H → TSM → Range → SMC → risk) defined in `miracle/system-prompt.md`
+- Applies a **trader operating system** (regime → session → 7H → TSI-RSI direction → Range → SMC → risk) defined in `miracle/system-prompt.md`
 - Lets you add **discretionary context** in `miracle/desk-thesis.md` (session bias, events, invalidation story)
 
 You can **Send** text turns **without** starting a LiveAvatar session (no video credits). Video and voice are optional layers.
@@ -51,7 +51,7 @@ You can **Send** text turns **without** starting a LiveAvatar session (no video 
 
 ### Authoritative data order
 
-1. **Live webhook desk** (Pine `alert()` JSON → `tv-bridge` → `/state`) — **highest priority** for narrator / TSM / Range / SMC rows and OHLC from alerts  
+1. **Live webhook desk** (Pine `alert()` JSON → `tv-bridge` → `/state`) — **highest priority** for narrator / TSI-RSI / Range / SMC rows and OHLC from alerts  
 2. **CDP chart pull** — plots, labels, tables when the graphics API exposes them; fills gaps when webhook is stale  
 3. **Wider context** — macro tape and headlines; **must not** replace desk prices  
 4. **Desk thesis** — your narrative; if it disagrees with webhook, Miracle should say so  
@@ -131,7 +131,7 @@ TradingView alerts must hit **HTTPS** on the public internet (not `127.0.0.1:878
 
 1. Deploy `xau-story/tv-bridge` (see `docs/miracle-railway.md`, `docs/miracle-railway-setup.md`)
 2. In `avatar/.env`: `TV_BRIDGE_URL=https://….up.railway.app`, `WEBHOOK_SECRET=` (match Railway)
-3. Pine on chart: enable **Miracle desk → Webhook** on 7H, TSM, Range (and SMC if configured)
+3. Pine on chart: enable **Miracle desk → Webhook** on 7H, TSI-RSI, Range, and SMC
 4. Alerts: **Once per bar close**, 3m XAUUSD, webhook URL `https://…/webhook?secret=…`
 
 Miracle reads merged desk via `GET {TV_BRIDGE_URL}/state` on Send and Pull.
@@ -216,7 +216,7 @@ Edit `miracle/desk-thesis.md` before London/NY: bias, events, aligned vs conflic
 ### Operating the desk
 
 1. **Pull or Send** after large moves; webhook age appears in snapshot header.  
-2. Ask stack-style questions (7H → TSM → Range → SMC; scout vs full stack; pass on conflict).  
+2. Ask stack-style questions (7H → TSI-RSI → Range → SMC; scout vs full stack; pass on conflict).  
 3. Use **wide context** for macro veto (DXY, yields, headlines), not for entry prices.  
 4. Prefer **`CURSOR_LLM_TRANSPORT=direct`** and a capable `CURSOR_MODEL` for hard scenario questions.
 

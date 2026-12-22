@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatMiracleSnapshot } from "./tv-chart.mjs";
+import { deskTickerFromWebhookState, formatMiracleSnapshot } from "./tv-chart.mjs";
 
 test("formatMiracleSnapshot prefers webhook desk rows", () => {
-  const stack = { studies: [{ match: ["7H"] }, { match: ["TSM"] }, { match: ["Range"] }] };
+  const stack = { studies: [{ match: ["7H"] }, { match: ["TSI-RSI"] }, { match: ["Range"] }] };
   const barMs = Date.now() - 30_000;
   const receivedIso = new Date(Date.now() - 30_000).toISOString();
   const raw = {
@@ -42,4 +42,17 @@ test("formatMiracleSnapshot prefers webhook desk rows", () => {
   assert.match(result.snapshot, /Prior bars O\/H\/L\/C/);
   assert.match(result.snapshot, /Trading day/);
   assert.match(result.snapshot, /Open: 3655/);
+});
+
+test("deskTickerFromWebhookState uses bar close and short symbol", () => {
+  const ticker = deskTickerFromWebhookState({
+    sym: "OANDA:XAUUSD",
+    stStr: "3",
+    c: 3650.1,
+    bar: { c: 3650.55, o: 3648, h: 3651, l: 3647, t: Date.now() },
+    bridge_received_at: new Date().toISOString(),
+  });
+  assert.equal(ticker.symbol, "XAUUSD");
+  assert.equal(ticker.timeframe, "3");
+  assert.equal(ticker.price, 3650.55);
 });

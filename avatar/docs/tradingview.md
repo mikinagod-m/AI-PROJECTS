@@ -7,16 +7,17 @@ Miracle does not embed TradingView. It reads **context from your open chart tab*
 | Script | Role on desk |
 |--------|----------------|
 | **7H-Fractal** (`xau-story/7H-Fractal.pine`) | 7H session structure, SMT vs DXY, narrator table (1H bias → 15m setup → 3m trigger) |
-| **TSM-RSI** (`xau-story/TSM-RSI.pine`) | 15m align + 3m trigger, GO / SCOUT / FLIP dashboard |
+| **TSI-RSI Direction** (`xau-story/TSI-RSI.pine`) | 15m bias, 3m RSI, TSI conviction — CONFIRMED / chop / exhaustion call |
 | **Range Oscillator v4** (`xau-story/Range-Oscillator-v4.pine`) | Pace / range clock, ±100 envelope |
+| **SMC Target v2** (`xau-story/SMC-Target-v2.pine`) | HTF bias, turn grade, killzone / DXY context |
 
 Study name patterns live in `miracle/tv-stack.json`.
 
 ## Recommended layout
 
 1. **Symbol:** XAUUSD (or your broker’s gold symbol).
-2. **Chart timeframe:** **3m** (matches TSM “3m chart = trigger” and 7H 3m entry lane).
-3. **Indicators on chart:** all three scripts above; leave **dashboard / narrator / clock** visible on screen before you pull.
+2. **Chart timeframe:** **3m** (matches TSI-RSI 3m RSI lane and 7H 3m entry lane).
+3. **Indicators on chart:** all four scripts above; leave **dashboard / narrator / clock** visible on screen before you pull.
 4. In Miracle: **Send** auto-refreshes the snapshot (webhook + chart when connected). Use **Pull from chart** to preview, or edit the snapshot by hand (edits skip auto-pull until you pull again).
 
 ## Browser connection (Chrome CDP)
@@ -32,7 +33,7 @@ Miracle talks to Chrome over **remote debugging** (default port **9222**), same 
    .\start-chrome-debug.ps1
    ```
 
-3. In that Chrome window: log into **TradingView**, open your saved layout with the three scripts.
+3. In that Chrome window: log into **TradingView**, open your saved layout with the four scripts.
 4. In the avatar project:
 
    ```powershell
@@ -60,14 +61,14 @@ Miracle talks to Chrome over **remote debugging** (default port **9222**), same 
 
 - Symbol, timeframe, last loaded bar OHLC  
 - Which stack studies are on the chart  
-- **Pine plot / data-window values** (e.g. TSM RSI, Range Oscillator reading)  
-- **Pine `table.new()` cells** when TradingView exposes them via the chart graphics API (7H narrator, TSM grid, Range clock)
+- **Pine plot / data-window values** (e.g. TSI-RSI direction score, Range Oscillator reading)  
+- **Pine `table.new()` cells** when TradingView exposes them via the chart graphics API (7H narrator, TSI-RSI direction grid, Range clock, SMC tables)
 
 If a pull only shows plot lines and not narrator rows, Miracle still has partial facts (RSI, oscillator) but will not invent the missing table. Restart `pnpm dev` after updates, click the chart once, then **Pull from chart** again.
 
 ## Live desk webhook (recommended)
 
-For the full **7H narrator + TSM decision + Range clock** in Miracle, use Pine `alert()` JSON → local webhook. Step-by-step: **[miracle-webhook-desk.md](./miracle-webhook-desk.md)**.
+For the full **7H narrator + TSI-RSI direction + Range clock + SMC** in Miracle, use Pine `alert()` JSON → local webhook. Step-by-step: **[miracle-webhook-desk.md](./miracle-webhook-desk.md)**.
 
 ```powershell
 corepack pnpm tv:bridge    # port 8787

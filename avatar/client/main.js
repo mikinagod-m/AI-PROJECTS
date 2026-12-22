@@ -6,6 +6,9 @@ const statusEl = document.querySelector("#status");
 const setupEl = document.querySelector("#setup");
 const nameEl = document.querySelector("#persona-name");
 const roleEl = document.querySelector("#persona-role");
+const deskTickerEl = document.querySelector("#desk-ticker");
+const deskTickerMetaEl = document.querySelector("#desk-ticker-meta");
+const deskTickerPriceEl = document.querySelector("#desk-ticker-price");
 const stageNote = document.querySelector("#stage-note");
 const logEl = document.querySelector("#log");
 const draftEl = document.querySelector("#draft");
@@ -129,6 +132,7 @@ pullChartBtn?.addEventListener("click", async () => {
     }
     contextEl.value = payload.snapshot || "";
     contextDirty = false;
+    applyDeskTicker(deskTickerFromSnapshot(contextEl.value));
     startDeskAgeTicker();
     setStatus("Chart snapshot loaded.");
   } catch (error) {
@@ -164,8 +168,77 @@ function stopDeskAgeTicker() {
 
 function startDeskAgeTicker() {
   stopDeskAgeTicker();
-  if (!contextEl?.value?.includes("Desk updated:")) return;
-  deskAgeTimer = setInterval(refreshDeskUpdatedLine, 30_000);
+  const hasSnapshot = contextEl?.value?.includes("Desk updated:");
+  if (!hasSnapshot) {
+    void refreshDeskHeader();
+    return;
+  }
+  deskAgeTimer = setInterval(() => {
+    void refreshDeskUpdatedLine();
+    void refreshDeskHeader();
+  }, 30_000);
+  void refreshDeskHeader();
+}
+
+function formatHeaderPrice(price) {
+  return Number(price).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function deskTickerMetaLine(ticker) {
+  const parts = [];
+  if (ticker.symbol) parts.push(ticker.symbol);
+  if (ticker.timeframe) parts.push(`${ticker.timeframe}m`);
+  return parts.join(" @ ");
+}
+
+function applyDeskTicker(ticker) {
+  if (!deskTickerEl || !deskTickerPriceEl) return;
+  if (ticker?.price == null || !Number.isFinite(Number(ticker.price))) {
+    deskTickerEl.hidden = true;
+    return;
+  }
+  if (deskTickerMetaEl) {
+    deskTickerMetaEl.textContent = deskTickerMetaLine(ticker) || "Desk";
+  }
+  deskTickerPriceEl.textContent = formatHeaderPrice(ticker.price);
+  deskTickerEl.hidden = false;
+}
+
+function deskTickerFromSnapshot(text) {
+  const body = String(text || "");
+  if (!body) return null;
+  const sym = body.match(/^Symbol:\s*(.+?)\s*@\s*(\S+)/m);
+  const webhook = body.match(/^Webhook last close:\s*([\d.]+)/m);
+  const barClose = body.match(/^Last loaded bar close:\s*([\d.]+)/m);
+  const windowLast = body.match(/Loaded window:.*last ([\d.]+)/);
+  const price = webhook?.[1] ?? barClose?.[1] ?? windowLast?.[1];
+  if (!price) return null;
+  let symbol = sym?.[1]?.trim() ?? null;
+  if (symbol) {
+    const colon = symbol.indexOf(":");
+    if (colon >= 0) symbol = symbol.slice(colon + 1);
+  }
+  const tf = sym?.[2]?.replace(/\s*\(chart TF\)$/i, "").trim() ?? null;
+  return { symbol, timeframe: tf, price: Number(price) };
+}
+
+async function refreshDeskHeader() {
+  try {
+    const response = await fetch("/api/webhook-desk");
+    const payload = await response.json();
+    if (payload.ticker?.price != null) {
+      applyDeskTicker(payload.ticker);
+      return;
+    }
+  } catch {
+    /* ignore */
+  }
+  if (contextEl?.value && !contextDirty) {
+    applyDeskTicker(deskTickerFromSnapshot(contextEl.value));
+  }
 }
 
 async function refreshDeskUpdatedLine() {
@@ -176,6 +249,7 @@ async function refreshDeskUpdatedLine() {
     if (!payload.ok || !payload.state) return;
     const next = patchDeskUpdatedLine(contextEl.value, payload.state);
     if (next) contextEl.value = next;
+    if (payload.ticker) applyDeskTicker(payload.ticker);
   } catch {
     /* ignore */
   }
@@ -329,6 +403,7 @@ async function boot() {
         : "The local server did not answer.",
     );
   }
+  void refreshDeskHeader();
   syncButtons();
   window.addEventListener("focus", () => {
     refreshHealth();
@@ -387,7 +462,7 @@ function renderSetup() {
   }
   if (health.tradingViewChartConnected === false) {
     notes.push(
-      "TradingView link: start Chrome with remote debugging (see docs/tradingview.md), open your XAU 3m chart with 7H-Fractal, TSM-RSI, and Range Oscillator v4, then use Pull from chart.",
+      "TradingView link: start Chrome with remote debugging (see docs/tradingview.md), open your XAU 3m chart with 7H-Fractal, TSI-RSI Direction, Range Oscillator v4, and SMC Target v2, then use Pull from chart.",
     );
   } else if (health.tradingViewChartConnected === true) {
     notes.push("TradingView chart tab is reachable — Pull from chart fills the market snapshot.");
@@ -397,7 +472,7 @@ function renderSetup() {
       "Live desk webhook: deploy tv-bridge on Railway and set TV_BRIDGE_URL in .env (docs/miracle-railway.md), or run tv:bridge + tunnel locally.",
     );
   } else if (health.tradingViewWebhookLive === true) {
-    notes.push("Live desk webhook is fresh — Pull from chart includes narrator / TSM / Range rows.");
+    notes.push("Live desk webhook is fresh — Pull from chart includes narrator / TSI-RSI / Range / SMC rows.");
   }
   if (health.wideContext === true) {
     notes.push(
@@ -465,6 +540,7 @@ async function submitTurn(raw) {
     if (typeof payload.snapshot === "string" && payload.snapshotRefreshed) {
       contextEl.value = payload.snapshot;
       contextDirty = false;
+      applyDeskTicker(deskTickerFromSnapshot(contextEl.value));
       startDeskAgeTicker();
     }
     history.push({ role: "user", content: text }, { role: "assistant", content: payload.text });
