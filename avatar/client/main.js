@@ -6,6 +6,7 @@ const statusEl = document.querySelector("#status");
 const setupEl = document.querySelector("#setup");
 const nameEl = document.querySelector("#persona-name");
 const roleEl = document.querySelector("#persona-role");
+const deskPriceEl = document.querySelector("#desk-price");
 const stageNote = document.querySelector("#stage-note");
 const logEl = document.querySelector("#log");
 const draftEl = document.querySelector("#draft");
@@ -40,7 +41,7 @@ let personaId = "miracle";
 let voiceConfigured = false;
 let health = null;
 let contextDirty = false;
-let deskAgeTimer = null;
+let deskWebhookTimer = null;
 let busy = false;
 let generation = 0;
 let live = false;
@@ -129,7 +130,7 @@ pullChartBtn?.addEventListener("click", async () => {
     }
     contextEl.value = payload.snapshot || "";
     contextDirty = false;
-    startDeskAgeTicker();
+    startDeskWebhookPoll();
     setStatus("Chart snapshot loaded.");
   } catch (error) {
     setStatus(error.message || "Could not read the chart.");
@@ -152,30 +153,55 @@ startBtn.addEventListener("click", startSession);
 endBtn.addEventListener("click", () => avatar.stop());
 contextEl?.addEventListener("input", () => {
   contextDirty = true;
-  stopDeskAgeTicker();
 });
 
-function stopDeskAgeTicker() {
-  if (deskAgeTimer) {
-    clearInterval(deskAgeTimer);
-    deskAgeTimer = null;
+function formatDeskPrice(value) {
+  return Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function renderDeskQuote(quote) {
+  if (!deskPriceEl) return;
+  if (!quote?.price) {
+    deskPriceEl.hidden = true;
+    deskPriceEl.textContent = "";
+    return;
+  }
+  const symbol = quote.symbol || "XAUUSD";
+  deskPriceEl.hidden = false;
+  deskPriceEl.textContent = `${symbol} ${formatDeskPrice(quote.price)}`;
+  const age =
+    typeof quote.ageSeconds === "number"
+      ? `${quote.ageSeconds}s since last webhook`
+      : "Desk webhook last close";
+  const interval = quote.interval ? ` · ${quote.interval}m chart` : "";
+  deskPriceEl.title = `${age}${interval}`;
+}
+
+function stopDeskWebhookPoll() {
+  if (deskWebhookTimer) {
+    clearInterval(deskWebhookTimer);
+    deskWebhookTimer = null;
   }
 }
 
-function startDeskAgeTicker() {
-  stopDeskAgeTicker();
-  if (!contextEl?.value?.includes("Desk updated:")) return;
-  deskAgeTimer = setInterval(refreshDeskUpdatedLine, 30_000);
+function startDeskWebhookPoll() {
+  stopDeskWebhookPoll();
+  refreshDeskFromWebhook();
+  deskWebhookTimer = setInterval(refreshDeskFromWebhook, 15_000);
 }
 
-async function refreshDeskUpdatedLine() {
-  if (contextDirty || busy || !contextEl?.value) return;
+async function refreshDeskFromWebhook() {
   try {
     const response = await fetch("/api/webhook-desk");
     const payload = await response.json();
-    if (!payload.ok || !payload.state) return;
-    const next = patchDeskUpdatedLine(contextEl.value, payload.state);
-    if (next) contextEl.value = next;
+    if (payload.quote) renderDeskQuote(payload.quote);
+    if (!contextDirty && !busy && contextEl?.value && payload.ok && payload.state) {
+      const next = patchDeskUpdatedLine(contextEl.value, payload.state);
+      if (next) contextEl.value = next;
+    }
   } catch {
     /* ignore */
   }
@@ -201,7 +227,7 @@ talkBtn.addEventListener("pointerup", () => speech.stop());
 talkBtn.addEventListener("pointercancel", () => speech.stop());
 
 window.addEventListener("pagehide", () => {
-  stopDeskAgeTicker();
+  stopDeskWebhookPoll();
   avatar.stop();
 });
 
@@ -330,8 +356,10 @@ async function boot() {
     );
   }
   syncButtons();
+  startDeskWebhookPoll();
   window.addEventListener("focus", () => {
     refreshHealth();
+    refreshDeskFromWebhook();
   });
 }
 
@@ -465,7 +493,7 @@ async function submitTurn(raw) {
     if (typeof payload.snapshot === "string" && payload.snapshotRefreshed) {
       contextEl.value = payload.snapshot;
       contextDirty = false;
-      startDeskAgeTicker();
+      startDeskWebhookPoll();
     }
     history.push({ role: "user", content: text }, { role: "assistant", content: payload.text });
     addLine(nameEl.textContent, payload.text);

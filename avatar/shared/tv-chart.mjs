@@ -92,6 +92,28 @@ function webhookOhlcFromState(state) {
   return null;
 }
 
+/** Last desk close from tv-bridge /state (webhook bar). */
+export function deskQuoteFromState(state) {
+  if (!state || typeof state !== "object") return null;
+  const bar = webhookOhlcFromState(state);
+  const price = bar?.c ?? roundPrice(state.c);
+  if (price == null) return null;
+  const symRaw = String(state.sym || state.symbol || "XAUUSD");
+  const symbol = symRaw.includes(":") ? symRaw.split(":").pop() : symRaw;
+  const ageSeconds =
+    freshAgeSeconds(state.bridge_received_at) ??
+    (typeof state.age_seconds === "number" ? Math.round(state.age_seconds) : null);
+  return {
+    price,
+    symbol,
+    o: bar?.o ?? null,
+    h: bar?.h ?? null,
+    l: bar?.l ?? null,
+    interval: state.interval ?? null,
+    ageSeconds,
+  };
+}
+
 function barSummaryFromList(bars) {
   if (!bars?.length) return null;
   let hi = bars[0].h ?? bars[0].c;

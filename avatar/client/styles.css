@@ -199,6 +199,17 @@ h1 {
   text-wrap: balance;
 }
 
+.desk-price {
+  margin: 6px 0 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
 #persona-role {
   margin: 8px 0 0;
   color: var(--secondary);

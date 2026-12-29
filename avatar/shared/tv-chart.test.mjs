@@ -1,6 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatMiracleSnapshot } from "./tv-chart.mjs";
+import { deskQuoteFromState, formatMiracleSnapshot } from "./tv-chart.mjs";
+
+test("deskQuoteFromState reads webhook bar close", () => {
+  const quote = deskQuoteFromState({
+    sym: "OANDA:XAUUSD",
+    interval: "3",
+    c: 3650.1,
+    bar: { o: 3648.2, h: 3651.5, l: 3647.0, c: 3650.1, t: Date.now() },
+    bridge_received_at: new Date(Date.now() - 12_000).toISOString(),
+    age_seconds: 12,
+  });
+  assert.equal(quote.symbol, "XAUUSD");
+  assert.equal(quote.price, 3650.1);
+  assert.equal(quote.o, 3648.2);
+  assert.ok(quote.ageSeconds >= 11 && quote.ageSeconds <= 13);
+});
 
 test("formatMiracleSnapshot prefers webhook desk rows", () => {
   const stack = { studies: [{ match: ["7H"] }, { match: ["TSM"] }, { match: ["Range"] }] };
