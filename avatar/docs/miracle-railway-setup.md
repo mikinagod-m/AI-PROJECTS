@@ -43,7 +43,7 @@ Goal: `/health` returns tv-bridge text (not 404), TradingView posts to `/webhook
 
 ## Part B — TradingView (four alerts)
 
-Chart: **XAUUSD 3m**, scripts **7H-Fractal**, **TSM-RSI**, **Range Oscillator v4**, **SMC Target v2** (Miracle webhook ON in each Pine).
+Chart: **XAUUSD 3m**, scripts **7H-Fractal**, **TSI-RSI Direction**, **Range Oscillator v4**, **SMC Target v2** (Miracle webhook ON in each Pine).
 
 Create **four** alerts (one per indicator):
 

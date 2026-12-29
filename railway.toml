@@ -1,0 +1,10 @@
+# Default Railway build for the xau-story webhook service on this monorepo.
+# If you set Root Directory to xau-story/tv-bridge, that folder's railway.toml wins instead.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"

@@ -10,6 +10,7 @@ import {
   probeTvBridgeWebhook,
   fetchTvBridgeState,
   deskQuoteFromState,
+  deskTickerFromWebhookState,
   cdpSetupSteps,
 } from "./tv-chart.mjs";
 import { formatDeskUpdatedLine, freshAgeSeconds } from "./snapshot-time.mjs";
@@ -119,6 +120,7 @@ export async function handleApi(req, res) {
         deskUpdatedLine: state ? formatDeskUpdatedLine(state) : null,
         ageSeconds: received ? freshAgeSeconds(received) : null,
         quote: deskQuoteFromState(state),
+        ticker: deskTickerFromWebhookState(state),
         state,
       });
       return;

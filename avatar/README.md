@@ -47,7 +47,7 @@ Voice needs `ELEVENLABS_API_KEY` and `MIRACLE_ELEVENLABS_VOICE_ID`. Without them
 
 ### TradingView (browser chart)
 
-To tie Miracle to **7H-Fractal**, **TSM-RSI**, and **Range Oscillator v4** on your **browser** chart, see [docs/tradingview.md](docs/tradingview.md). Use **Pull from chart** after starting Chrome with remote debugging.
+To tie Miracle to **7H-Fractal**, **TSI-RSI Direction**, **Range Oscillator v4**, and **SMC Target v2** on your **browser** chart, see [docs/tradingview.md](docs/tradingview.md). Use **Pull from chart** after starting Chrome with remote debugging.
 
 ## What not to turn on
 

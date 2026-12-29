@@ -24,9 +24,9 @@ Use Railway for **TradingView → webhook → `/state`**. Your PC only runs **`p
 
 **Redeploy** after pulling updates to `core.py` / `bridge_app.py` (Miracle desk merge logic).
 
-## 2. TradingView alerts (3×)
+## 2. TradingView alerts (4×)
 
-Same URL on all three indicators (**7H-Fractal**, **TSM-RSI**, **Range Oscillator v4**):
+Same URL on each stack indicator (**7H-Fractal**, **TSI-RSI Direction**, **Range Oscillator v4**, **SMC Target v2**):
 
 - Condition: **Any alert() function call**
 - Frequency: **Once per bar close**
@@ -38,7 +38,7 @@ https://YOUR-APP.up.railway.app/webhook?secret=YOUR_WEBHOOK_SECRET
 
 (Omit `?secret=…` only if you left `WEBHOOK_SECRET` unset on Railway — not recommended.)
 
-After a **3m close**, open `https://YOUR-APP.up.railway.app/state` — you should see `desk.h7`, `desk.tsm`, `desk.range`.
+After a **3m close**, open `https://YOUR-APP.up.railway.app/state` — you should see `desk.h7`, `desk.tsm`, `desk.range`, `desk.smc`.
 
 ## 3. Miracle `.env` (local)
 

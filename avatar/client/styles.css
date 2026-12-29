@@ -199,21 +199,34 @@ h1 {
   text-wrap: balance;
 }
 
-.desk-price {
-  margin: 6px 0 0;
-  font-family: Fraunces, Georgia, serif;
-  font-size: clamp(1.35rem, 3.2vw, 1.85rem);
-  font-weight: 560;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  color: var(--ink);
-}
-
 #persona-role {
   margin: 8px 0 0;
   color: var(--secondary);
   font-size: clamp(14px, 2vw, 15px);
+}
+
+.desk-ticker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 6px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#desk-ticker-meta {
+  color: var(--tertiary);
+  font-size: clamp(13px, 1.8vw, 14px);
+  font-weight: 600;
+}
+
+#desk-ticker-price {
+  color: var(--ink);
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
 
 .status-wrap {

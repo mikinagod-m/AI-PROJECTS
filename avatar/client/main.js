@@ -6,7 +6,9 @@ const statusEl = document.querySelector("#status");
 const setupEl = document.querySelector("#setup");
 const nameEl = document.querySelector("#persona-name");
 const roleEl = document.querySelector("#persona-role");
-const deskPriceEl = document.querySelector("#desk-price");
+const deskTickerEl = document.querySelector("#desk-ticker");
+const deskTickerMetaEl = document.querySelector("#desk-ticker-meta");
+const deskTickerPriceEl = document.querySelector("#desk-ticker-price");
 const stageNote = document.querySelector("#stage-note");
 const logEl = document.querySelector("#log");
 const draftEl = document.querySelector("#draft");
@@ -130,6 +132,7 @@ pullChartBtn?.addEventListener("click", async () => {
     }
     contextEl.value = payload.snapshot || "";
     contextDirty = false;
+    applyDeskTicker(deskTickerFromSnapshot(contextEl.value));
     startDeskWebhookPoll();
     setStatus("Chart snapshot loaded.");
   } catch (error) {
@@ -155,31 +158,6 @@ contextEl?.addEventListener("input", () => {
   contextDirty = true;
 });
 
-function formatDeskPrice(value) {
-  return Number(value).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-function renderDeskQuote(quote) {
-  if (!deskPriceEl) return;
-  if (!quote?.price) {
-    deskPriceEl.hidden = true;
-    deskPriceEl.textContent = "";
-    return;
-  }
-  const symbol = quote.symbol || "XAUUSD";
-  deskPriceEl.hidden = false;
-  deskPriceEl.textContent = `${symbol} ${formatDeskPrice(quote.price)}`;
-  const age =
-    typeof quote.ageSeconds === "number"
-      ? `${quote.ageSeconds}s since last webhook`
-      : "Desk webhook last close";
-  const interval = quote.interval ? ` · ${quote.interval}m chart` : "";
-  deskPriceEl.title = `${age}${interval}`;
-}
-
 function stopDeskWebhookPoll() {
   if (deskWebhookTimer) {
     clearInterval(deskWebhookTimer);
@@ -189,15 +167,72 @@ function stopDeskWebhookPoll() {
 
 function startDeskWebhookPoll() {
   stopDeskWebhookPoll();
-  refreshDeskFromWebhook();
-  deskWebhookTimer = setInterval(refreshDeskFromWebhook, 15_000);
+  void refreshDeskFromWebhook();
+  deskWebhookTimer = setInterval(() => {
+    void refreshDeskFromWebhook();
+  }, 15_000);
+}
+
+function formatHeaderPrice(price) {
+  return Number(price).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function deskTickerMetaLine(ticker) {
+  const parts = [];
+  if (ticker.symbol) parts.push(ticker.symbol);
+  if (ticker.timeframe) parts.push(`${ticker.timeframe}m`);
+  return parts.join(" @ ");
+}
+
+function applyDeskTicker(ticker) {
+  if (!deskTickerEl || !deskTickerPriceEl) return;
+  if (ticker?.price == null || !Number.isFinite(Number(ticker.price))) {
+    deskTickerEl.hidden = true;
+    return;
+  }
+  if (deskTickerMetaEl) {
+    deskTickerMetaEl.textContent = deskTickerMetaLine(ticker) || "Desk";
+  }
+  deskTickerPriceEl.textContent = formatHeaderPrice(ticker.price);
+  deskTickerEl.hidden = false;
+}
+
+function deskTickerFromSnapshot(text) {
+  const body = String(text || "");
+  if (!body) return null;
+  const sym = body.match(/^Symbol:\s*(.+?)\s*@\s*(\S+)/m);
+  const webhook = body.match(/^Webhook last close:\s*([\d.]+)/m);
+  const barClose = body.match(/^Last loaded bar close:\s*([\d.]+)/m);
+  const windowLast = body.match(/Loaded window:.*last ([\d.]+)/);
+  const price = webhook?.[1] ?? barClose?.[1] ?? windowLast?.[1];
+  if (!price) return null;
+  let symbol = sym?.[1]?.trim() ?? null;
+  if (symbol) {
+    const colon = symbol.indexOf(":");
+    if (colon >= 0) symbol = symbol.slice(colon + 1);
+  }
+  const tf = sym?.[2]?.replace(/\s*\(chart TF\)$/i, "").trim() ?? null;
+  return { symbol, timeframe: tf, price: Number(price) };
 }
 
 async function refreshDeskFromWebhook() {
   try {
     const response = await fetch("/api/webhook-desk");
     const payload = await response.json();
-    if (payload.quote) renderDeskQuote(payload.quote);
+    if (payload.ticker?.price != null) {
+      applyDeskTicker(payload.ticker);
+    } else if (payload.quote?.price != null) {
+      applyDeskTicker({
+        symbol: payload.quote.symbol,
+        timeframe: payload.quote.interval,
+        price: payload.quote.price,
+      });
+    } else if (contextEl?.value && !contextDirty) {
+      applyDeskTicker(deskTickerFromSnapshot(contextEl.value));
+    }
     if (!contextDirty && !busy && contextEl?.value && payload.ok && payload.state) {
       const next = patchDeskUpdatedLine(contextEl.value, payload.state);
       if (next) contextEl.value = next;
@@ -415,7 +450,7 @@ function renderSetup() {
   }
   if (health.tradingViewChartConnected === false) {
     notes.push(
-      "TradingView link: start Chrome with remote debugging (see docs/tradingview.md), open your XAU 3m chart with 7H-Fractal, TSM-RSI, and Range Oscillator v4, then use Pull from chart.",
+      "TradingView link: start Chrome with remote debugging (see docs/tradingview.md), open your XAU 3m chart with 7H-Fractal, TSI-RSI Direction, Range Oscillator v4, and SMC Target v2, then use Pull from chart.",
     );
   } else if (health.tradingViewChartConnected === true) {
     notes.push("TradingView chart tab is reachable — Pull from chart fills the market snapshot.");
@@ -425,7 +460,7 @@ function renderSetup() {
       "Live desk webhook: deploy tv-bridge on Railway and set TV_BRIDGE_URL in .env (docs/miracle-railway.md), or run tv:bridge + tunnel locally.",
     );
   } else if (health.tradingViewWebhookLive === true) {
-    notes.push("Live desk webhook is fresh — Pull from chart includes narrator / TSM / Range rows.");
+    notes.push("Live desk webhook is fresh — Pull from chart includes narrator / TSI-RSI / Range / SMC rows.");
   }
   if (health.wideContext === true) {
     notes.push(
@@ -493,6 +528,7 @@ async function submitTurn(raw) {
     if (typeof payload.snapshot === "string" && payload.snapshotRefreshed) {
       contextEl.value = payload.snapshot;
       contextDirty = false;
+      applyDeskTicker(deskTickerFromSnapshot(contextEl.value));
       startDeskWebhookPoll();
     }
     history.push({ role: "user", content: text }, { role: "assistant", content: payload.text });
