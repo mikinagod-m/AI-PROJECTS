@@ -1,0 +1,9 @@
+.clips
+node_modules
+.next
+src/generated
+*.db
+*.db-journal
+.env
+.env.local
+coverage

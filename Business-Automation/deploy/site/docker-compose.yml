@@ -1,0 +1,26 @@
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:0.14.1
+    restart: unless-stopped
+    shm_size: "64mb"
+    volumes:
+      - ./config:/config
+      - ./storage:/media/frigate
+    environment:
+      TZ: UTC
+    # No published ports: agent talks to Frigate on the compose network only.
+
+  agent:
+    build:
+      context: ../../apps/agent
+    restart: unless-stopped
+    depends_on:
+      - frigate
+    environment:
+      LOOKOUT_API_URL: ${LOOKOUT_API_URL}
+      LOOKOUT_SITE_TOKEN: ${LOOKOUT_SITE_TOKEN}
+      FRIGATE_URL: ${FRIGATE_URL:-http://frigate:5000}
+      FRIGATE_CONFIG: /config/config.yml
+    volumes:
+      - ./config:/config
+    # Outbound-only: no ports published.

@@ -1,0 +1,14 @@
+mqtt:
+  enabled: false
+detectors:
+  cpu:
+    type: cpu
+ffmpeg:
+  hwaccel_args: []
+cameras: {}
+detect:
+  enabled: true
+record:
+  enabled: true
+snapshots:
+  enabled: true
