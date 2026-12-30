@@ -1,0 +1,14 @@
+node_modules
+.next
+*.db
+*.db-journal
+.env
+.env.local
+dist
+coverage
+__pycache__
+*.pyc
+.clips
+apps/web/src/generated
+.superpowers
+

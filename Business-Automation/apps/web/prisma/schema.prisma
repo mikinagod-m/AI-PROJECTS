@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id    String @id @default(cuid())
+  name  String
+  users User[]
+  sites Site[]
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  passwordHash String
+  orgId        String
+  org          Organization @relation(fields: [orgId], references: [id])
+}
+
+model Site {
+  id       String       @id @default(cuid())
+  name     String
+  timezone String
+  orgId    String
+  org      Organization @relation(fields: [orgId], references: [id])
+  devices  SiteDevice[]
+  cameras    Camera[]
+  events     Event[]
+  watchRules WatchRule[]
+}
+
+model Camera {
+  id          String @id @default(cuid())
+  siteId      String
+  site        Site   @relation(fields: [siteId], references: [id])
+  frigateName String
+  displayName String
+  rtspUrl     String
+  status      String @default("offline")
+  events      Event[]
+
+  @@unique([siteId, frigateName])
+}
+
+model SiteDevice {
+  id              String    @id @default(cuid())
+  siteId          String
+  site            Site      @relation(fields: [siteId], references: [id])
+  tokenHash       String
+  lastHeartbeatAt DateTime?
+}
+
+model Event {
+  id             String   @id @default(cuid())
+  siteId         String
+  site           Site     @relation(fields: [siteId], references: [id])
+  cameraId       String
+  camera         Camera   @relation(fields: [cameraId], references: [id])
+  label          String
+  startAt        DateTime
+  endAt          DateTime
+  snapshotUrl    String?
+  frigateEventId String?
+  clips          Clip[]
+  alerts         Alert[]
+
+  @@unique([siteId, frigateEventId])
+}
+
+model Clip {
+  id        String   @id @default(cuid())
+  eventId   String?
+  event     Event?   @relation(fields: [eventId], references: [id])
+  queryId   String?
+  objectKey String
+  durationS Float
+  expiresAt DateTime
+}
+
+model WatchRule {
+  id             String  @id @default(cuid())
+  siteId         String
+  site           Site    @relation(fields: [siteId], references: [id])
+  cameraIds      Json
+  labels         Json
+  afterLocalTime String
+  timezone       String
+  alerts         Alert[]
+}
+
+model Alert {
+  id         String          @id @default(cuid())
+  ruleId     String
+  rule       WatchRule       @relation(fields: [ruleId], references: [id])
+  eventId    String
+  event      Event           @relation(fields: [eventId], references: [id])
+  body       String
+  createdAt  DateTime        @default(now())
+  deliveries AlertDelivery[]
+}
+
+model AlertDelivery {
+  id        String  @id @default(cuid())
+  alertId   String
+  alert     Alert   @relation(fields: [alertId], references: [id])
+  channel   String
+  status    String
+  lastError String?
+}
